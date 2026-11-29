@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Mi Botonera</title>
+<style>
+:root{--bg:#f5f5f7;--card:#fff;--text:#1d1d1f;--muted:#6e6e73;--line:#d8d8de;--accent:#e63946;--accent-t:#fff;color-scheme:light}
+@media (prefers-color-scheme:dark){:root{--bg:#121214;--card:#1d1d21;--text:#f2f2f4;--muted:#9a9aa3;--line:#33333a;--accent:#ff5a67;--accent-t:#1a1a1a;color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;line-height:1.4}
+main{max-width:960px;margin:0 auto;padding:16px 14px 60px}
+h1{font-size:1.5rem;margin:0}
+.bar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+.ctl{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.dot{width:10px;height:10px;border-radius:50%;background:#999;display:inline-block}
+.dot.ok{background:#2fb344}.dot.bad{background:var(--accent)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+input[type=text]{flex:1;min-width:120px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--text);font:inherit}
+input[type=color]{width:42px;height:40px;padding:2px;border:1px solid var(--line);border-radius:10px;background:var(--card);cursor:pointer}
+input[type=range]{width:90px}
+button{font:inherit;cursor:pointer;border:1px solid var(--line);background:var(--card);color:var(--text);border-radius:10px;padding:9px 14px}
+button.primary{background:var(--accent);color:var(--accent-t);border-color:var(--accent);font-weight:600}
+button.ghost{border:none;background:none;color:var(--muted);padding:4px 8px}
+button.ghost:hover{color:var(--accent)}
+button.here.on{border-color:#2fb344;color:#2fb344}
+.banner{background:var(--accent);color:var(--accent-t);padding:10px 14px;border-radius:10px;margin-bottom:12px;font-weight:600;display:none}
+.cat{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-top:16px}
+.cat-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
+.cat-head h2{margin:0;font-size:1.1rem}
+.sounds{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:12px}
+.s{position:relative}
+.snd{display:flex;align-items:center;gap:8px;min-width:110px;max-width:220px;padding:14px 18px;border:none;border-radius:999px;color:#fff;font-weight:600;box-shadow:0 2px 0 rgba(0,0,0,.25);transition:transform .08s;touch-action:manipulation}
+.snd:active,.snd.on{transform:scale(.94)}
+.snd .n{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.s .x{position:absolute;top:-7px;right:-7px;width:22px;height:22px;padding:0;border-radius:50%;background:var(--text);color:var(--bg);border:none;font-size:.75rem;line-height:1;opacity:0;transition:opacity .15s}
+.s:hover .x,.s:focus-within .x,.s:hover .ed,.s:focus-within .ed{opacity:1}
+@media (hover:none){.s .x,.s .ed{opacity:1}}
+.snd.editable{outline:2px dashed var(--text);outline-offset:3px}
+button.danger{color:var(--accent);border-color:var(--accent);background:none;margin-right:auto}
+.empty{color:var(--muted);font-size:.9rem;margin:0 0 12px}
+.s .ed{position:absolute;top:-7px;left:-7px;width:22px;height:22px;padding:0;border-radius:50%;background:var(--text);color:var(--bg);border:none;font-size:.75rem;line-height:1;opacity:0;transition:opacity .15s}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.55);display:none;align-items:center;justify-content:center;padding:16px;z-index:20}
+.modal .box{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;width:100%;max-width:440px;max-height:100%;overflow:auto}
+.modal h3{margin:0 0 12px}
+.modal label{display:block;font-size:.85rem;color:var(--muted);margin:10px 0 4px}
+.modal input[type=text],.modal input[type=number]{width:100%;flex:none}
+.modal input[type=number]{padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--text);font:inherit}
+.modal input[type=range]{width:100%}
+.modal .acts{display:flex;gap:8px;justify-content:flex-end;margin-top:16px;flex-wrap:wrap}
+.err{color:var(--accent);font-size:.85rem;margin:6px 0 0;min-height:1em}
+.add{display:flex;flex-direction:column;gap:8px}
+.new{margin-top:6px}
+.note{color:var(--muted);font-size:.85rem;margin-top:6px;min-height:1em}
+details.obs{margin-bottom:12px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 12px}
+details.obs summary{cursor:pointer;color:var(--muted)}
+details.obs .row{margin-top:8px}
+input.num{flex:0 0 90px;min-width:70px}
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--text);color:var(--bg);padding:10px 16px;border-radius:10px;display:none;z-index:9}
+</style>
+</head>
+<body>
+<main>
+  <div class="bar">
+    <h1>Mi Botonera <span class="dot" id="dot" title="Conexión con la PC"></span> <small id="conn" class="note" style="font-weight:400" title="Páginas abiertas conectadas al servidor (PC, celular, pestañas viejas...)"></small></h1>
+    <div class="ctl">
+      <button class="here" id="here"></button>
+      <label class="ctl" title="Volumen en este dispositivo">🔈 <input type="range" id="vol" min="0" max="1" step="0.05"></label>
+      <button id="stopAll">Detener todo</button>
+    </div>
+  </div>
+  <div class="banner" id="banner">Haz clic en cualquier parte de esta página para activar el audio.</div>
+  <details class="obs">
+    <summary>⚙ Conexión con OBS</summary>
+    <div class="row">
+      <input type="text" id="obsHost" placeholder="Servidor" value="localhost">
+      <input type="text" class="num" id="obsPort" placeholder="Puerto" value="4455">
+      <input type="text" id="obsPass" placeholder="Contraseña de OBS">
+      <button id="obsSave">Guardar y probar</button>
+    </div>
+    <div class="note" id="obsMsg">En OBS: Herramientas → Ajustes del servidor WebSocket → activar servidor.</div>
+  </details>
+  <datalist id="scenesList"></datalist>
+  <div class="row new">
+    <input type="text" id="newCat" placeholder="Nombre de la nueva categoría" maxlength="60">
+    <button class="primary" id="addCat">Crear categoría</button>
+  </div>
+  <div id="cats"></div>
+</main>
+<div class="modal" id="modal">
+  <div class="box">
+    <h3 id="eTitle">Editar botón</h3>
+    <label>Nombre</label><input type="text" id="eName" maxlength="40">
+    <label>Color</label><input type="color" id="eColor">
+    <label>Sonido (enlace .mp3, iframe o enlace de MyInstants; vacío = solo cambiar escena)</label><input type="text" id="eSrc">
+    <label>Volumen de este sonido: <b id="eVolL">100%</b></label>
+    <input type="range" id="eVol" min="0" max="1" step="0.05">
+    <label>Escena de OBS (opcional) <button class="ghost" id="eRef" type="button">↻ actualizar</button></label><input type="text" id="eScene" list="scenesList">
+    <label>Segundos en esa escena antes de volver (0 = no volver)</label><input type="number" id="eSecs" min="0">
+    <div class="err" id="eErr"></div>
+    <div class="acts">
+      <button class="danger" id="eDel" type="button">🗑 Eliminar</button>
+      <button id="eTest">▶ Probar aquí</button>
+      <button id="eCancel">Cancelar</button>
+      <button class="primary" id="eSave">Guardar</button>
+    </div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+<script>
+(function(){
+  if(location.protocol==='file:'){
+    document.body.innerHTML='<p style="padding:24px;font:16px system-ui,sans-serif;line-height:1.5">Abriste el archivo directamente, por eso no hay conexión con el servidor.<br>Ejecuta <b>python server.py</b> en la carpeta y abre <b>http://localhost:8000</b> en el navegador.</p>';
+    return;
+  }
+  var data=[], playing=[], cache={}, unlocked=false, editMode=null;
+  var COLORS=['#e63946','#f4a261','#2a9d8f','#457b9d','#8e44ad','#e76f9a','#6a994e'];
+  var isLocal=/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname);
+  function ls(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v);}catch(e){return null;}}
+  var soundHere=(function(){var v=ls('sb-here');return v===null?isLocal:v==='1';})();
+  var volume=parseFloat(ls('sb-vol'));if(isNaN(volume))volume=1;
+  function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,7);}
+  function $(id){return document.getElementById(id);}
+
+  function toast(t,ms){var el=$('toast');el.textContent=t;el.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(function(){el.style.display='none';},ms||2500);}
+  function api(path,body){
+    return fetch(path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body||{})})
+      .then(function(r){return r.json();});
+  }
+  function save(){api('/api/data',data).catch(function(){toast('No se pudo guardar: sin conexión con la PC');});}
+  function loadData(){
+    return fetch('/api/data',{cache:'no-store'}).then(function(r){return r.json();}).then(function(d){
+      if(JSON.stringify(d)!==JSON.stringify(data)){data=d;render();}
+    }).catch(function(){});
+  }
+
+  /* ---------- audio local (solo si "sonar aquí" está activo) ---------- */
+  function updateBanner(){$('banner').style.display=(soundHere&&!unlocked)?'block':'none';}
+  function updateHere(){
+    var b=$('here');b.textContent=soundHere?'🔊 Suena en este dispositivo':'🔇 No suena aquí';
+    b.classList.toggle('on',soundHere);updateBanner();
+  }
+  function preload(){
+    if(!soundHere)return;
+    data.forEach(function(c){c.sounds.forEach(function(s){
+      if(s.src&&!cache[s.src]){var a=new Audio();a.preload='auto';a.src=s.src;cache[s.src]=a;}
+    });});
+  }
+  function playLocal(s){
+    var base=cache[s.src],a=base?base.cloneNode(true):new Audio(s.src);
+    a._v=(s.volume==null?1:s.volume);a.volume=Math.min(1,volume*a._v);playing.push(a);
+    a.addEventListener('ended',function(){playing=playing.filter(function(x){return x!==a;});});
+    a.play().catch(function(err){
+      playing=playing.filter(function(x){return x!==a;});
+      if(err&&err.name==='NotAllowedError'){unlocked=false;updateBanner();}
+      else toast('No se pudo reproducir “'+(s.name||'sonido')+'”');
+    });
+  }
+  function stopLocal(){playing.forEach(function(a){a.pause();a.currentTime=0;});playing=[];}
+
+  ['pointerdown','keydown','touchstart'].forEach(function(ev){
+    document.addEventListener(ev,function(){unlocked=true;updateBanner();},{passive:true});
+  });
+  $('here').onclick=function(){soundHere=!soundHere;ls('sb-here',soundHere?'1':'0');if(soundHere)preload();updateHere();};
+  $('vol').value=volume;
+  $('vol').oninput=function(){volume=parseFloat(this.value);ls('sb-vol',String(volume));playing.forEach(function(a){a.volume=Math.min(1,volume*(a._v==null?1:a._v));});};
+  $('stopAll').onclick=function(){api('/api/stop').catch(function(){toast('Sin conexión con la PC');});};
+
+  /* ---------- conexión en vivo con el servidor ---------- */
+  function connect(){
+    var es=new EventSource('/api/events');
+    es.onopen=function(){$('dot').className='dot ok';loadData();};
+    es.onerror=function(){$('dot').className='dot bad';};
+    es.addEventListener('play',function(e){
+      if(!soundHere)return;
+      try{
+        var d=JSON.parse(e.data);
+        if(d.volume==null||d.volume===1){
+          data.forEach(function(c){c.sounds.forEach(function(s){if(s.src===d.src&&s.volume!=null&&d.volume==null)d.volume=s.volume;});});
+        }
+        playLocal(d);
+      }catch(x){}
+    });
+    es.addEventListener('stop',function(){stopLocal();});
+    es.addEventListener('clients',function(e){try{var n=JSON.parse(e.data).count;$('conn').textContent=n+(n===1?' página conectada':' páginas conectadas');}catch(x){}});
+    es.addEventListener('obserror',function(e){try{toast('OBS: '+JSON.parse(e.data).message,6000);}catch(x){}});
+    es.addEventListener('data',function(){loadData();});
+  }
+
+  /* ---------- interfaz ---------- */
+  function press(s,btn){
+    btn.classList.add('on');setTimeout(function(){btn.classList.remove('on');},180);
+    api('/api/play',{src:s.src||'',name:s.name,scene:s.scene||'',seconds:s.seconds,volume:s.volume==null?1:s.volume}).catch(function(){toast('Sin conexión con la PC');});
+  }
+
+  function render(){
+    var box=$('cats');box.innerHTML='';
+    data.forEach(function(c){
+      var sec=document.createElement('section');sec.className='cat';
+      var head=document.createElement('div');head.className='cat-head';
+      var h=document.createElement('h2');h.textContent=c.name;
+      var acts=document.createElement('div');
+      var ren=document.createElement('button');ren.className='ghost';ren.textContent='Renombrar';
+      ren.onclick=function(){var n=prompt('Nuevo nombre:',c.name);if(n&&n.trim()){c.name=n.trim();save();render();}};
+      var del=document.createElement('button');del.className='ghost';del.textContent='Eliminar';
+      del.onclick=function(){if(confirm('¿Eliminar la categoría “'+c.name+'” y sus botones?')){data=data.filter(function(x){return x.id!==c.id;});save();render();}};
+      acts.appendChild(ren);acts.appendChild(del);head.appendChild(h);head.appendChild(acts);sec.appendChild(head);
+
+      if(!c.sounds.length){var p=document.createElement('p');p.className='empty';p.textContent='Todavía no hay botones en esta categoría.';sec.appendChild(p);}
+      else{
+        var wrap=document.createElement('div');wrap.className='sounds';
+        c.sounds.forEach(function(s){
+          var d=document.createElement('div');d.className='s';
+          var b=document.createElement('button');b.className='snd';b.style.background=s.color;
+          b.innerHTML='<span class="i"></span><span class="n"></span>';b.querySelector('.n').textContent=s.name;
+          b.querySelector('.i').textContent=(editMode===c.id)?'✎':((s.src?'▶':'')+(s.scene?'🎬':''));
+          if(s.scene)b.title='Escena: '+s.scene+(s.seconds>0?' por '+s.seconds+' s y vuelve':' (sin volver)');
+          if(editMode===c.id)b.classList.add('editable');
+          b.onclick=function(){if(editMode===c.id)openEdit(c,s);else press(s,b);};
+          d.appendChild(b);wrap.appendChild(d);
+        });
+        sec.appendChild(wrap);
+      }
+
+      var bar=document.createElement('div');bar.className='row';
+      var addBtn=document.createElement('button');addBtn.className='primary';addBtn.textContent='+ Crear botón';
+      addBtn.onclick=function(){editMode=null;openEdit(c,null);};
+      bar.appendChild(addBtn);
+      if(c.sounds.length){
+        var on=(editMode===c.id);
+        var edBtn=document.createElement('button');edBtn.textContent=on?'✓ Listo':'✎ Editar';
+        if(on){edBtn.style.borderColor='var(--text)';edBtn.style.fontWeight='600';}
+        edBtn.onclick=function(){editMode=on?null:c.id;render();};
+        bar.appendChild(edBtn);
+        if(on){var hint=document.createElement('span');hint.className='note';hint.style.margin='0';hint.textContent='Toca el botón que quieras editar';bar.appendChild(hint);}
+      }
+      sec.appendChild(bar);
+      box.appendChild(sec);
+    });
+    preload();
+  }
+
+  function addCat(){
+    var i=$('newCat'),n=i.value.trim();
+    if(!n)return;
+    data.push({id:uid(),name:n,sounds:[]});i.value='';save();render();
+  }
+  $('addCat').onclick=addCat;
+  $('newCat').addEventListener('keydown',function(e){if(e.key==='Enter')addCat();});
+
+  function loadScenes(show){
+    return fetch('/api/obs/scenes',{cache:'no-store'}).then(function(r){return r.json();}).then(function(d){
+      var msg=$('obsMsg');
+      if(d.error){if(show){msg.textContent=d.error;toast(d.error,5000);}return;}
+      var dl=$('scenesList');dl.innerHTML='';
+      d.scenes.forEach(function(n){var o=document.createElement('option');o.value=n;dl.appendChild(o);});
+      if(show){msg.textContent='Conectado a OBS. Escenas: '+d.scenes.join(', ');toast('Conectado a OBS');}
+    }).catch(function(){});
+  }
+  $('obsSave').onclick=function(){
+    var p=$('obsPass').value;
+    var body={host:$('obsHost').value,port:$('obsPort').value};
+    if(p)body.password=p;
+    api('/api/obs/config',body).then(function(){$('obsPass').value='';$('obsMsg').textContent='Probando…';return loadScenes(true);})
+      .catch(function(){$('obsMsg').textContent='Sin conexión con el servidor de la botonera.';});
+  };
+  fetch('/api/obs/config').then(function(r){return r.json();}).then(function(c){
+    $('obsHost').value=c.host;$('obsPort').value=c.port;
+    $('obsPass').placeholder=c.hasPassword?'(contraseña guardada)':'Contraseña de OBS (si tiene)';
+  }).catch(function(){});
+  /* ---------- crear / editar botón ---------- */
+  var editing=null,testAudio=null;
+  function closeEdit(){$('modal').style.display='none';editing=null;if(testAudio){testAudio.pause();testAudio=null;}}
+  function openEdit(c,s){
+    editing={c:c,s:s};
+    var isNew=!s;
+    $('eTitle').textContent=isNew?'Crear botón':'Editar botón';
+    $('eSave').textContent=isNew?'Crear':'Guardar';
+    $('eName').value=isNew?'':(s.name||'');
+    $('eColor').value=isNew?COLORS[c.sounds.length%COLORS.length]:(s.color||'#e63946');
+    $('eSrc').value=isNew?'':(s.src||'');
+    $('eScene').value=isNew?'':(s.scene||'');
+    $('eSecs').value=(isNew||s.seconds==null)?5:s.seconds;
+    var v=(isNew||s.volume==null)?1:s.volume;
+    $('eVol').value=v;$('eVolL').textContent=Math.round(v*100)+'%';
+    $('eDel').style.display=isNew?'none':'inline-block';
+    $('eErr').textContent='';$('eSave').disabled=false;
+    $('modal').style.display='flex';
+    setTimeout(function(){$(isNew?'eSrc':'eName').focus();},50);
+  }
+  $('eVol').oninput=function(){
+    var v=parseFloat(this.value);$('eVolL').textContent=Math.round(v*100)+'%';
+    if(testAudio)testAudio.volume=Math.min(1,volume*v);
+  };
+  $('eRef').onclick=function(e){e.preventDefault();loadScenes(true);};
+  $('eTest').onclick=function(){
+    var f=$('eSrc').value.trim();
+    function play(src){
+      if(testAudio)testAudio.pause();
+      testAudio=new Audio(src);testAudio.volume=Math.min(1,volume*parseFloat($('eVol').value));
+      testAudio.play().catch(function(){$('eErr').textContent='No se pudo reproducir el sonido.';});
+    }
+    $('eErr').textContent='';
+    if(/^https?:\/\/\S+\.mp3/i.test(f)){play(f);return;}
+    if(!f){
+      var cur=editing&&editing.s&&editing.s.src;
+      if(cur)play(cur);else $('eErr').textContent='Pega primero un sonido para probarlo.';
+      return;
+    }
+    $('eErr').textContent='Buscando el audio…';
+    api('/api/resolve',{text:f}).then(function(res){
+      if(res.error){$('eErr').textContent=res.error;return;}
+      $('eErr').textContent='';play(res.src);
+    }).catch(function(){$('eErr').textContent='Sin conexión con el servidor.';});
+  };
+  $('eCancel').onclick=closeEdit;
+  $('eDel').onclick=function(){
+    if(!editing||!editing.s)return;
+    var s=editing.s,c=editing.c;
+    if(!confirm('¿Eliminar el botón “'+(s.name||'sin nombre')+'”?'))return;
+    c.sounds=c.sounds.filter(function(y){return y.id!==s.id;});
+    editMode=null;save();closeEdit();render();
+  };
+  document.addEventListener('keydown',function(e){if(e.key==='Escape'&&editing)closeEdit();});
+  ['eName','eSrc','eScene','eSecs'].forEach(function(id){
+    $(id).addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();$('eSave').click();}});
+  });
+  $('eSave').onclick=function(){
+    if(!editing)return;
+    var s=editing.s,isNew=!s,c=editing.c;
+    var src=$('eSrc').value.trim(),scene=$('eScene').value.trim();
+    var sec=parseFloat($('eSecs').value);if(isNaN(sec)||sec<0)sec=5;
+    if(!src&&!scene){$('eErr').textContent='El botón necesita un sonido o una escena de OBS.';return;}
+    function apply(newSrc,autoName){
+      var o=s||{id:uid()};
+      o.src=newSrc;
+      o.name=$('eName').value.trim()||autoName||o.name||'Sonido';
+      o.color=$('eColor').value;o.scene=scene;o.seconds=sec;o.volume=parseFloat($('eVol').value);
+      if(isNew)c.sounds.push(o);
+      editMode=null;save();closeEdit();render();preload();
+    }
+    if(!src){apply('',scene);return;}
+    if(!isNew&&src===(s.src||'')){apply(src);return;}
+    $('eErr').textContent='Buscando el audio…';$('eSave').disabled=true;
+    api('/api/resolve',{text:src}).then(function(res){
+      $('eSave').disabled=false;
+      if(res.error){$('eErr').textContent=res.error;return;}
+      apply(res.src,res.name);
+    }).catch(function(){$('eSave').disabled=false;$('eErr').textContent='Sin conexión con el servidor.';});
+  };
+
+  updateHere();loadData();connect();loadScenes(false);
+})();
+</script>
+</body>
+</html>
