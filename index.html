@@ -36,6 +36,9 @@ button.here.on{border-color:#2fb344;color:#2fb344}
 .s .x{position:absolute;top:-7px;right:-7px;width:22px;height:22px;padding:0;border-radius:50%;background:var(--text);color:var(--bg);border:none;font-size:.75rem;line-height:1;opacity:0;transition:opacity .15s}
 .s:hover .x,.s:focus-within .x,.s:hover .ed,.s:focus-within .ed{opacity:1}
 @media (hover:none){.s .x,.s .ed{opacity:1}}
+.tabs{display:flex;gap:6px;overflow-x:auto;position:sticky;top:0;background:var(--bg);padding:8px 0;margin-top:2px;z-index:5;scrollbar-width:thin;-webkit-overflow-scrolling:touch}
+.tab{flex:none;white-space:nowrap;border-radius:999px;padding:9px 16px}
+.tab.on{background:var(--accent);color:var(--accent-t);border-color:var(--accent);font-weight:600}
 .snd.editable{outline:2px dashed var(--text);outline-offset:3px}
 button.danger{color:var(--accent);border-color:var(--accent);background:none;margin-right:auto}
 .empty{color:var(--muted);font-size:.9rem;margin:0 0 12px}
@@ -81,10 +84,7 @@ input.num{flex:0 0 90px;min-width:70px}
     <div class="note" id="obsMsg">En OBS: Herramientas → Ajustes del servidor WebSocket → activar servidor.</div>
   </details>
   <datalist id="scenesList"></datalist>
-  <div class="row new">
-    <input type="text" id="newCat" placeholder="Nombre de la nueva categoría" maxlength="60">
-    <button class="primary" id="addCat">Crear categoría</button>
-  </div>
+  <div class="tabs" id="tabs"></div>
   <div id="cats"></div>
 </main>
 <div class="modal" id="modal">
@@ -113,7 +113,7 @@ input.num{flex:0 0 90px;min-width:70px}
     document.body.innerHTML='<p style="padding:24px;font:16px system-ui,sans-serif;line-height:1.5">Abriste el archivo directamente, por eso no hay conexión con el servidor.<br>Ejecuta <b>python server.py</b> en la carpeta y abre <b>http://localhost:8000</b> en el navegador.</p>';
     return;
   }
-  var data=[], playing=[], cache={}, unlocked=false, editMode=null;
+  var data=[], playing=[], cache={}, unlocked=false, editMode=null, activeCat=ls('sb-tab');
   var COLORS=['#e63946','#f4a261','#2a9d8f','#457b9d','#8e44ad','#e76f9a','#6a994e'];
   var isLocal=/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname);
   function ls(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v);}catch(e){return null;}}
@@ -195,7 +195,10 @@ input.num{flex:0 0 90px;min-width:70px}
 
   function render(){
     var box=$('cats');box.innerHTML='';
-    data.forEach(function(c){
+    if(data.length&&!data.some(function(c){return c.id===activeCat;}))activeCat=data[0].id;
+    renderTabs();
+    if(!data.length){var em=document.createElement('p');em.className='empty';em.style.marginTop='16px';em.textContent='Todavía no hay categorías. Crea la primera con “＋ Categoría”.';box.appendChild(em);}
+    data.filter(function(c){return c.id===activeCat;}).forEach(function(c){
       var sec=document.createElement('section');sec.className='cat';
       var head=document.createElement('div');head.className='cat-head';
       var h=document.createElement('h2');h.textContent=c.name;
@@ -240,13 +243,23 @@ input.num{flex:0 0 90px;min-width:70px}
     preload();
   }
 
-  function addCat(){
-    var i=$('newCat'),n=i.value.trim();
-    if(!n)return;
-    data.push({id:uid(),name:n,sounds:[]});i.value='';save();render();
+  function renderTabs(){
+    var t=$('tabs');t.innerHTML='';
+    data.forEach(function(c){
+      var b=document.createElement('button');b.className='tab'+(c.id===activeCat?' on':'');b.textContent=c.name;
+      b.onclick=function(){activeCat=c.id;ls('sb-tab',c.id);editMode=null;render();};
+      t.appendChild(b);
+    });
+    var p=document.createElement('button');p.className='tab';p.textContent='＋ Categoría';p.onclick=addCat;t.appendChild(p);
+    var on=t.querySelector('.on');
+    if(on&&on.scrollIntoView)on.scrollIntoView({inline:'center',block:'nearest'});
   }
-  $('addCat').onclick=addCat;
-  $('newCat').addEventListener('keydown',function(e){if(e.key==='Enter')addCat();});
+  function addCat(){
+    var n=prompt('Nombre de la nueva categoría:');
+    if(!n||!n.trim())return;
+    var c={id:uid(),name:n.trim().slice(0,60),sounds:[]};
+    data.push(c);activeCat=c.id;ls('sb-tab',c.id);editMode=null;save();render();
+  }
 
   function loadScenes(show){
     return fetch('/api/obs/scenes',{cache:'no-store'}).then(function(r){return r.json();}).then(function(d){
